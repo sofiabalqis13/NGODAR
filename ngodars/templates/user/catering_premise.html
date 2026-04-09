@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ premise.premisename }} - Menu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .item-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .item-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Header -->
+    <header class="bg-gray-800 py-4 px-6">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">{{ premise.premisename }}</h1>
+            <nav>
+                <a href="{% url 'food_list' %}" class="text-gray-300 hover:text-white">Back</a>
+            </nav>
+        </div>
+    </header>
+    <div class="space-y-2">
+        {% if messages %}
+            {% for message in messages %}
+                <p class="p-2 text-center rounded-lg border
+                {% if message.tags == 'success' %}
+                    text-green-500 bg-green-100 border-green-500
+                {% elif message.tags == 'error' %}
+                    text-red-500 bg-red-100 border-red-500
+                {% endif %}
+                 ">
+                {{ message }}
+                </p>
+            {% endfor %}
+        {% endif %}
+    </div>
+    <!-- Premise Details -->
+    <section class="container mx-auto mt-8 px-4">
+        <div class="bg-gray-800 rounded-lg overflow-hidden shadow-lg mb-8">
+            {% if premise.premiseimage %}
+                <img src="{{ premise.premiseimage.url }}" alt="{{ premise.premisename }}" 
+                     class="w-full h-64 object-cover">
+            {% else %}
+                <div class="w-full h-64 bg-gray-700 flex items-center justify-center">
+                    <span class="text-gray-500">No Image Available</span>
+                </div>
+            {% endif %}
+            <div class="p-6">
+                <h2 class="text-xl font-bold mb-2">{{ premise.premisename }}</h2>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Items -->
+    <section class="container mx-auto px-4">
+        <h2 class="text-2xl font-bold mb-6">Our Package</h2>
+        
+        {% if items %}
+            <div class="space-y-4">
+                {% for item in items %}
+                    <form method="post" class="block">
+                        {% csrf_token %}
+                        <input type="hidden" name="item_id" value="{{ item.itemID }}">
+                        <div class="bg-gray-800 rounded-lg overflow-hidden shadow-lg item-card cursor-pointer hover:bg-gray-700" 
+                             onclick="this.closest('form').submit()">
+                            <div class="flex items-center p-4">
+                                {% if item.itemimage %}
+                                    <img src="{{ item.itemimage.url }}" alt="{{ item.itemname }}" 
+                                         class="w-24 h-24 object-cover rounded-md mr-4">
+                                {% else %}
+                                    <div class="w-24 h-24 bg-gray-700 flex items-center justify-center rounded-md mr-4">
+                                        <span class="text-gray-500">No Image</span>
+                                    </div>
+                                {% endif %}
+                                
+                                <div class="flex-grow">
+                                    <h3 class="text-xl font-bold mb-2">{{ item.itemname }}</h3>
+                                    <p class="text-gray-400">RM {{ item.price|floatformat:2 }}</p>
+                                </div>
+                                
+                                <div class="ml-4">
+                                    <span class="bg-green-500 text-white px-3 py-1 rounded">Select</span>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-gray-400">No items available in this caterer.</p>
+        {% endif %}
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-center py-6 mt-8">
+        <p class="text-sm text-gray-400">&copy; 2024 Ngodar. All Rights Reserved.</p>
+    </footer>
+</body>
+</html>
